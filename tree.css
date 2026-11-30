@@ -60,19 +60,6 @@ body.drag-pan-lock * {
   --band-comment-width: 256px;
 }
 
-.tree-controls,
-.text,
-.center,
-.single-line-justify,
-.band-box,
-.artist-header,
-.footer,
-.sidebar > .full,
-.sidebar > .justify,
-.artist > i {
-  background-color: var(--black);
-}
-
 .tree-controls {
   display: flex;
   flex-wrap: wrap;

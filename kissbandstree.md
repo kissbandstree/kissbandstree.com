@@ -56,6 +56,8 @@
   displayed theme in both Tree and Settings. Preserve the legacy stored `mode`
   values for compatibility: `light` means the default dark appearance and
   `dark` means the inverted light appearance.
+  Keep Tree content and controls transparent, including the sidebars, lineup
+  boxes, artist headers and arrows.
   Keep Tree artist names vertically centered with Photos enabled or disabled.
   Tree also has Photos and Comments toggles, enabled by default and remembered
   across visits. Photos controls band and artist photographs, including the
