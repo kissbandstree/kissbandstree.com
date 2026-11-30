@@ -87,6 +87,7 @@ if (in_array($ogImageHost, ['kissbandstree.com', parse_url($origin, PHP_URL_HOST
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
+<script src="/resize_table.js?v=<?php echo filemtime(__DIR__ . '/resize_table.js'); ?>" defer></script>
 <script src="/sort_table.js"></script>
 <script src="/search_table.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
