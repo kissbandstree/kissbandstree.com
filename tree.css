@@ -70,13 +70,6 @@ body.drag-pan-lock * {
   width: 100%;
 }
 
-.tree-controls .toc-button {
-  gap: 0;
-  height: 52px;
-  justify-content: center;
-  width: 52px;
-}
-
 .tree-controls #settings-feedback {
   flex-basis: 100%;
   margin: 0;

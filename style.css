@@ -605,7 +605,8 @@ body.settings-lock {
 
 /* Settings */
 
-.settings-toggle {
+.settings-toggle,
+.tree-controls .toc-button {
   align-items: center;
   background: transparent;
   display: flex;
@@ -635,8 +636,7 @@ body.settings-lock {
 }
 
 .toc-container ul li a:not(:where(.toc-controls *)),
-.settings-panel .toc-button,
-.tree-controls .toc-button {
+.settings-panel .toc-button {
   align-items: center;
   background: transparent;
   display: flex;

@@ -51,6 +51,8 @@
   Fullscreen, Share, Background and Reset. Tree shows these controls directly on the
   page instead of a Settings menu, sharing their markup in `settings-controls.php`.
   Tree controls are icon-only buttons with tooltips and screen-reader labels.
+  Reuse the standard 32px square button styling and focus outline, without a
+  separate padded hit area.
   Settings menus on other pages keep their visible control labels.
   Dark mode is enabled by default. Its active and pressed states follow the
   displayed theme in both Tree and Settings. Preserve the legacy stored `mode`

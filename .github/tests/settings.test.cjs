@@ -339,7 +339,7 @@ test('Tree Photos and Comments default on, toggle independently and persist acro
   assert.equal(reset.elements['toggle-comments-button'].attributes['aria-pressed'], 'true');
 });
 
-test('Tree icon buttons retain their labels without hiding Settings menu text', () => {
+test('Tree icon buttons share standard square styling and retain their accessible labels', () => {
   const controls = fs.readFileSync(path.join(root, 'settings-controls.php'), 'utf8');
   const tree = fs.readFileSync(path.join(root, 'tree.php'), 'utf8');
   for (const label of ['Dark mode', 'Fullscreen', 'Share', 'Reset']) {
@@ -349,6 +349,9 @@ test('Tree icon buttons retain their labels without hiding Settings menu text', 
     assert.ok(tree.includes(`<span class="control-label">${label}</span>`));
   }
   const styles = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  const treeStyles = fs.readFileSync(path.join(root, 'tree.css'), 'utf8');
+  assert.match(styles, /\.settings-toggle,\s*\.tree-controls \.toc-button\s*\{/);
+  assert.doesNotMatch(treeStyles, /\.tree-controls \.toc-button\s*\{/);
   assert.match(styles, /\.sr-only,\s*\.tree-controls \.control-label\s*\{/);
   assert.doesNotMatch(styles, /(?:^|\})\s*\.control-label\s*\{/);
 });
