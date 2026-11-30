@@ -3,7 +3,7 @@
 
 <head>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/head.php"); ?>
-  <link rel="stylesheet" href="tree.css">
+  <link rel="stylesheet" href="tree.css?v=<?php echo filemtime(__DIR__ . '/tree.css'); ?>">
 </head>
 
 <body class="tree-page">

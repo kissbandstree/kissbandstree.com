@@ -1318,6 +1318,10 @@ a:has(> svg.icons) .icons {
   gap: 16px 16px;
 }
 
+.calendar .grid-item {
+  background-color: var(--black);
+}
+
 @media (max-width: 600px) {
   .grid-container.calendar {
     grid-template-columns: 1fr;
