@@ -27,6 +27,10 @@ if (($argv[1] ?? '') === '--render') {
   exit;
 }
 
+check_credits(sanitize_band_slug('Joey Greco & The In-Crowd') === 'joey_greco_and_the_incrowd'
+  && content_exists('bands/joey_greco_and_the_incrowd.txt'),
+  'Joey Greco & The In-Crowd must resolve to its existing band record.');
+
 foreach ([
   [[], ['A - vocals'], []],
   [['A - vocals'], ['B - vocals'], [false]],

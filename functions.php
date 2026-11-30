@@ -33,7 +33,9 @@ function sanitize_band_slug($band_name)
   $slug = strtolower(trim($slug)); // Lowercase
   $slug = preg_replace('/\s+/', '_', $slug); // Convert spaces to underscores
   $slug = preg_replace('/_+/', '_', $slug);  // Collapse repeats
-  return rtrim($slug, '_'); // Remove trailing underscores
+  $slug = rtrim($slug, '_'); // Remove trailing underscores
+  // Preserve the band's established public URL and matching content keys.
+  return $slug === 'joey_greco_and_the_in_crowd' ? 'joey_greco_and_the_incrowd' : $slug;
 }
 
 function sanitize_artist_slug($artist_name)
