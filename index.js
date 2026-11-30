@@ -261,13 +261,7 @@ async function shareCurrentPage() {
 
 function resetSettings() {
   localStorage.clear();
-  const url = new URL(window.location.href);
-  if (['/bands', '/artists', '/releases', '/related'].includes(url.pathname)) {
-    url.searchParams.delete('view');
-  } else {
-    url.pathname = url.pathname.replace(/_(?:table(?:_detailed)?|list)\.php$/i, '_grid.php');
-  }
-  window.location.replace(url.href);
+  window.location.reload();
 }
 
 function updateTreeVisibility() {
