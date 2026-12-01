@@ -349,10 +349,16 @@ test('Tree icon buttons share standard square styling and retain their accessibl
     assert.ok(tree.includes(`<span class="control-label">${label}</span>`));
   }
   const styles = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  const sharedStyles = fs.readFileSync(path.join(root, 'site_ui.css'), 'utf8');
   const treeStyles = fs.readFileSync(path.join(root, 'tree.css'), 'utf8');
   assert.match(styles, /\.settings-toggle,\s*\.tree-controls \.toc-button\s*\{/);
   assert.doesNotMatch(treeStyles, /\.tree-controls \.toc-button\s*\{/);
-  assert.match(styles, /\.sr-only,\s*\.tree-controls \.control-label\s*\{/);
+  const treeLabelRule = styles.match(/\.tree-controls \.control-label\s*\{([^}]*)\}/);
+  const screenReaderRule = sharedStyles.match(/\.sr-only\s*\{([^}]*)\}/);
+  assert.ok(treeLabelRule);
+  assert.ok(screenReaderRule);
+  assert.equal(treeLabelRule[1].replace(/\s+/g, ' ').trim(),
+    screenReaderRule[1].replace(/\s+/g, ' ').trim());
   assert.doesNotMatch(styles, /(?:^|\})\s*\.control-label\s*\{/);
 });
 

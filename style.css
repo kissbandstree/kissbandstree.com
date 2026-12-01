@@ -259,7 +259,7 @@ input[type="checkbox"] {
 .standard {
   margin: 16px auto 0;
   max-width: var(--maxwidth);
-  padding: 10px;
+  padding: var(--text-panel-padding);
   text-align: center;
   width: 100%;
 }
@@ -1176,7 +1176,6 @@ h2.small-photo-heading .artist-photo-wrap {
 }
 
 /* hide checkbox but keep it accessible */
-.sr-only,
 .tree-controls .control-label {
   position: absolute;
   width: 1px;
