@@ -26,7 +26,7 @@
   <?php require_once($_SERVER['DOCUMENT_ROOT'] . "/filter.php"); render_member_filter(); ?>
 
   <div class="table-container">
-    <table class="artists-table-detailed standard sortable colored over" id="filter_table" data-sort-reindex-col="0">
+    <table class="artists-table-detailed standard sortable over" id="filter_table" data-sort-reindex-col="0">
       <thead>
         <tr style="height: 45px;">
           <th class="not-wrap" data-sort-type="number"><span title="Alphabetical number">#</span></th>
