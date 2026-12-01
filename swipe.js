@@ -8,7 +8,7 @@ function attachSwipeNavigation(scope, navigate) {
   let suppressClickUntil = 0;
 
   const lockThreshold = 16;
-  const commitThreshold = 75;
+  const commitThreshold = 64;
 
   function resetSwipe() {
     startX = null;
@@ -78,7 +78,7 @@ function attachSwipeNavigation(scope, navigate) {
     const deltaY = event.clientY - startY;
     const committed = swipeHorizontal
       && Math.abs(deltaX) > Math.abs(deltaY)
-      && Math.abs(deltaX) > commitThreshold;
+      && Math.abs(deltaX) >= commitThreshold;
     if (swipeHorizontal) suppressClickUntil = Date.now() + 500;
     resetSwipe();
 
