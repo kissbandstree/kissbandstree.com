@@ -398,6 +398,10 @@ Shogun Mojo Dan Reed ikiz
   available, full lineup, short Comments, band photo, L-R caption and credits.
 - Artists: matching names, instruments, verified metadata, own website and
   Facebook when available, individual photos, thumbnails and photo credits.
+  Always research the full artist profile when adding an artist, including
+  date of birth, rather than stopping at the lineup connection. Add every
+  verifiable field and report any missing photo or unverified biographical
+  detail; leave unknown fields blank rather than guessing.
 - Relationships: all relevant chronological artist lists updated; reciprocal
   artist/band links and numbered tree links resolve.
 - Photos: untouched originals archived in the correct SOURCE directory; large
@@ -530,3 +534,19 @@ Shogun Mojo Dan Reed ikiz
   performance photograph, not a band-photo crop. Reuse permission remains
   unconfirmed; do not publish until cleared. Image asset:
   <https://static.bonniernews.se/ba/0f45c269-0f4d-5b09-a446-0d91d8abe312.jpeg>.
+
+## Alex Salzman profile sources
+
+- His official website, `https://alexsalzman.com`, links to
+  `https://facebook.com/alex.salzman.1` and credits its studio portrait to
+  John Gellman (`https://www.jgphoto.com`).
+- Portrait original: `https://alexsalzman.com/wp-content/uploads/Alex_Salzman_Music_Producer_NY_CT_NJ_Westchester_Putnam_Fairfield-1.jpg`.
+  The untouched original is archived in the artist SOURCE folder as
+  `Alex_Salzman_Music_Producer_NY_CT_NJ_Westchester_Putnam_Fairfield-1.jpg`
+  (Drive file ID `1lxP1toKPzhV2Hf7rO_WxZubLJx-2wytM`).
+  The 1200x800 source supplies an 800x800 square portrait without enlargement
+  and a 64x64 thumbnail, both generated directly from the original.
+- His first-person biography at
+  `https://alexsalzman.com/my-story-alex-salzman-music-producer-ny-ct-nj-pa`
+  does not state a date of birth. No reliable biographical source verified
+  his birthday in the December 2026 review; leave the date field blank.
