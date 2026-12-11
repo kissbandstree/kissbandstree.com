@@ -20,9 +20,9 @@ The old destination variable and `SERVER_DIR` secret are not used.
 
 Normal deploys run automatically when `main` is pushed to GitHub.
 
-Normal deployment compares with the last successful upload on the same branch,
-recovering failed commits. Successful checks and dry runs are not upload
-baselines. Missing baselines stop explicitly rather than falling back to full.
+Normal deployment compares with the newest commit in the branch’s first-parent
+history that has a successful upload step. Run update times do not affect that
+order. Failed runs, successful checks, and dry runs are not upload baselines. Missing baselines stop explicitly rather than falling back to full.
 If a tracked site file is deleted or renamed, the old server file is removed
 after uploads.
 

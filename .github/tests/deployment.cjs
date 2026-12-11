@@ -153,17 +153,22 @@ test('Successful connection checks and dry runs never become upload baselines', 
   const github = { rest: { actions: methods }, paginate: async (method, options) => {
     if (apiFailure) throw new Error('API unavailable');
     if (method === methods.listWorkflowRuns) return [
-      { id: 3, event: 'workflow_dispatch', updated_at: '2026-11-05T13:00:00Z' },
-      { id: 2, event: 'workflow_dispatch', updated_at: '2026-11-05T12:00:00Z' },
-      { id: 1, event: 'push', head_sha: 'deployed', updated_at: '2026-11-05T11:00:00Z' }
+      { id: 3, event: 'workflow_dispatch', head_sha: 'checked', conclusion: 'success' },
+      { id: 2, event: 'workflow_dispatch', head_sha: 'previewed', conclusion: 'success' },
+      { id: 1, event: 'push', head_sha: 'deployed', conclusion: 'success' }
     ];
     assert.equal(method, methods.listJobsForWorkflowRun);
+    if (options.run_id === 1) return [{ steps: [{ name: 'Upload website files', conclusion: 'success' }] }];
     return [{ steps: [{ name: 'Check connection or preview changes', conclusion: 'success' },
       { name: 'Upload website files', conclusion: 'skipped' }] }];
   }};
-  const execute = () => new AsyncFunction('github', 'context', 'core', script)(github,
+  const workflowRequire = name => name === 'node:child_process'
+    ? { execFileSync: () => 'checked\npreviewed\ndeployed\n' }
+    : require(name);
+  const execute = () => new AsyncFunction('github', 'context', 'core', 'require', 'process', script)(github,
     { repo: { owner: 'owner', repo: 'site' }, ref: 'refs/heads/main', runId: 99 },
-    { info() {}, setOutput(key, value) { output = value; }, setFailed(value) { failure = value; } });
+    { info() {}, setOutput(key, value) { output = value; }, setFailed(value) { failure = value; } },
+    workflowRequire, { env: { GITHUB_WORKSPACE: root } });
   await execute();
   assert.equal(output, 'deployed');
   assert.equal(failure, undefined);
@@ -197,4 +202,33 @@ test('Read-only connection checks use SFTP and propagate transfer failures witho
   } finally {
     fs.rmdirSync(temporary);
   }
+});
+
+test('Baseline follows Git ancestry and requires a successful upload step', async () => {
+  const { selectSuccessfulUpload } = require('../scripts/deploy-baseline.cjs');
+  const run = (id, head_sha, updated_at, conclusion = 'success') =>
+    ({ id, head_sha, updated_at, conclusion });
+  const runs = [
+    run(1, 'old', '2026-12-06'),
+    run(2, 'newer', '2026-12-03'),
+    run(3, 'not-on-branch', '2026-12-11'),
+    run(4, 'head', '2026-12-11'),
+    run(5, 'closer', '2026-12-11', 'failure'),
+    run(6, 'closer', '2026-12-11'),
+    run(7, 'head', '2026-12-11'),
+  ];
+  const upload = [{ steps: [{ name: 'Upload website files', conclusion: 'success' }] }];
+  const visited = [];
+  const result = await selectSuccessfulUpload(['head', 'closer', 'newer', 'old'], runs, 4, async id => {
+    visited.push(id);
+    return id === 6 || id === 7 ? [{ steps: [
+      { name: 'Check connection or preview changes', conclusion: 'success' },
+      { name: 'Upload website files', conclusion: 'skipped' },
+    ] }] : upload;
+  });
+  assert.equal(result.id, 2);
+  assert.deepEqual(visited, [7, 6, 2]);
+  assert.equal(await selectSuccessfulUpload(['unrelated'], runs, 4, async () => upload), null);
+  assert.match(workflow, /rev-list', '--first-parent', 'HEAD'/);
+  assert.doesNotMatch(workflow, /updated_at/);
 });
