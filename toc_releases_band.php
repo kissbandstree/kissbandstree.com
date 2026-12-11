@@ -19,6 +19,7 @@ if ($currentViewIndex === false) {
 }
 
 $currentViewIcon = $releaseViews[$currentView]['icon'];
+$viewLabel = 'View: ' . $releaseViews[$currentView]['title'] . '. Switch to ' . $releaseViews[$nextView]['title'];
 $viewQuery = $currentViewIndex === false ? '' : (parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY) ?? '');
 $nextViewUrl = resolve_page_request('/' . $nextView, $viewQuery)['url'];
 ?>
@@ -34,7 +35,9 @@ $nextViewUrl = resolve_page_request('/' . $nextView, $viewQuery)['url'];
 
   <a
     href="<?= htmlspecialchars($nextViewUrl, ENT_QUOTES, 'UTF-8') ?>"
-    title="View"
+    title="<?= htmlspecialchars($viewLabel, ENT_QUOTES, 'UTF-8') ?>"
+    aria-label="<?= htmlspecialchars($viewLabel, ENT_QUOTES, 'UTF-8') ?>"
+    data-view-switch
     data-view-group="releases"
     data-view-grid="<?= htmlspecialchars(get_page_url('releases', 'grid', $viewQuery), ENT_QUOTES, 'UTF-8') ?>"
     data-view-table="<?= htmlspecialchars(get_page_url('releases', 'table', $viewQuery), ENT_QUOTES, 'UTF-8') ?>"

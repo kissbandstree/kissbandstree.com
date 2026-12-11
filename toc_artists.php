@@ -19,6 +19,7 @@ if ($currentViewIndex === false) {
 }
 
 $currentViewIcon = $artistViews[$currentView]['icon'];
+$viewLabel = 'View: ' . $artistViews[$currentView]['title'] . '. Switch to ' . $artistViews[$nextView]['title'];
 $viewQuery = $currentViewIndex === false ? '' : (parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY) ?? '');
 $nextViewUrl = resolve_page_request('/' . $nextView, $viewQuery)['url'];
 ?>
@@ -34,7 +35,9 @@ $nextViewUrl = resolve_page_request('/' . $nextView, $viewQuery)['url'];
 
   <a
     href="<?= htmlspecialchars($nextViewUrl, ENT_QUOTES, 'UTF-8') ?>"
-    title="View"
+    title="<?= htmlspecialchars($viewLabel, ENT_QUOTES, 'UTF-8') ?>"
+    aria-label="<?= htmlspecialchars($viewLabel, ENT_QUOTES, 'UTF-8') ?>"
+    data-view-switch
     data-view-group="artists"
     data-view-grid="<?= htmlspecialchars(get_page_url('artists', 'grid', $viewQuery), ENT_QUOTES, 'UTF-8') ?>"
     data-view-table="<?= htmlspecialchars(get_page_url('artists', 'table', $viewQuery), ENT_QUOTES, 'UTF-8') ?>"

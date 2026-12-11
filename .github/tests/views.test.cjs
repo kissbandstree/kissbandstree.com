@@ -21,11 +21,13 @@ function createViews(current, saved = null, switchSection = null) {
     set href(value) { resolved = new URL(value, resolved); }
   };
   function link(section, isSwitch) {
-    const attributes = { href: `/${section}`, title: isSwitch ? 'View' : section };
+    const attributes = { href: `/${section}`, title: isSwitch ? 'View: Grid. Switch to Table' : section };
+    if (isSwitch) attributes['data-view-switch'] = '';
     return {
       dataset: Object.fromEntries(['grid', 'table', 'list'].map(mode =>
         ['view' + mode[0].toUpperCase() + mode.slice(1), destination(section, mode)])),
       handlers: {},
+      hasAttribute: name => Object.hasOwn(attributes, name),
       getAttribute: name => attributes[name],
       setAttribute(name, value) { attributes[name] = value; },
       addEventListener(name, callback) { this.handlers[name] = callback; }

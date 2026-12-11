@@ -446,7 +446,7 @@ function applyPreferredViews() {
     const gridPage = link.dataset.viewGrid;
     const tablePage = link.dataset.viewTable;
     const listPage = link.dataset.viewList;
-    const isViewSwitch = link.getAttribute('title') === 'View';
+    const isViewSwitch = link.hasAttribute('data-view-switch');
     const pages = [gridPage, tablePage, listPage].filter(Boolean);
     const pageMode = pages.some(page => new URL(page, window.location.origin).pathname === window.location.pathname)
       ? currentMode : null;

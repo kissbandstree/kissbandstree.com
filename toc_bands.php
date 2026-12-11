@@ -19,6 +19,7 @@ if ($currentViewIndex === false) {
 }
 
 $currentViewIcon = $bandViews[$currentView]['icon'];
+$viewLabel = 'View: ' . $bandViews[$currentView]['title'] . '. Switch to ' . $bandViews[$nextView]['title'];
 $viewQuery = $currentViewIndex === false ? '' : (parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY) ?? '');
 $nextViewUrl = resolve_page_request('/' . $nextView, $viewQuery)['url'];
 ?>
@@ -34,7 +35,9 @@ $nextViewUrl = resolve_page_request('/' . $nextView, $viewQuery)['url'];
 
   <a
     href="<?= htmlspecialchars($nextViewUrl, ENT_QUOTES, 'UTF-8') ?>"
-    title="View"
+    title="<?= htmlspecialchars($viewLabel, ENT_QUOTES, 'UTF-8') ?>"
+    aria-label="<?= htmlspecialchars($viewLabel, ENT_QUOTES, 'UTF-8') ?>"
+    data-view-switch
     data-view-group="bands"
     data-view-grid="<?= htmlspecialchars(get_page_url('bands', 'grid', $viewQuery), ENT_QUOTES, 'UTF-8') ?>"
     data-view-table="<?= htmlspecialchars(get_page_url('bands', 'table', $viewQuery), ENT_QUOTES, 'UTF-8') ?>"
