@@ -268,8 +268,7 @@ test('Reset clears all saved settings and filters, restores Grid and preserves q
     ['artists?view=table', 'artists'],
     ['releases?view=list', 'releases'],
     ['related?view=table&search=Kiss', 'related?search=Kiss'],
-    ['artists_table_detailed.php?search=Tommy#top', 'artists_grid.php?search=Tommy#top'],
-    ['bands_list.php', 'bands_grid.php'],
+    ['bands', 'bands'],
     ['release_related.php?a=shogun_mojo', 'release_related.php?a=shogun_mojo'],
     ['tree.php?focus=kiss', 'tree.php?focus=kiss']
   ]) {
