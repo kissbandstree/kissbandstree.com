@@ -25,6 +25,10 @@ $imgThumb = content_exists("photos_bands_large/$band.png")
 // Keep $thumb as absolute because head.php expects it for og:image
 $thumb = $siteUrl . $imgThumb;
 
+// Use a new browser cache key when the displayed photo is replaced.
+$photoModified = content_mtime($imgThumb);
+$inlinePhoto = $photoModified > 0 ? $imgThumb . '?v=' . $photoModified : $imgThumb;
+
 // Title and lineup
 $pagetitle = trim($contents[0]);
 $lineup = array_slice($contents, 6);
@@ -184,7 +188,7 @@ $band_slugs = array_map(function ($b) {
   </div>
 
   <div class="image-container" id="lineupPhotoContainer">
-    <img src="<?= htmlspecialchars($imgThumb) ?>" title="<?= htmlspecialchars($pagetitle) ?>" class="bitmap full" loading="lazy">
+    <img src="<?= htmlspecialchars($inlinePhoto) ?>" title="<?= htmlspecialchars($pagetitle) ?>" class="bitmap full" loading="lazy">
   </div>
 
   <div class="standard colored">
