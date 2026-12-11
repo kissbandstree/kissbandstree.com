@@ -38,6 +38,7 @@ $nextViewUrl = resolve_page_request('/' . $nextView, $viewQuery)['url'];
     title="<?= htmlspecialchars($viewLabel, ENT_QUOTES, 'UTF-8') ?>"
     aria-label="<?= htmlspecialchars($viewLabel, ENT_QUOTES, 'UTF-8') ?>"
     data-view-switch
+    data-view-control
     data-view-group="releases"
     data-view-grid="<?= htmlspecialchars(get_page_url('releases', 'grid', $viewQuery), ENT_QUOTES, 'UTF-8') ?>"
     data-view-table="<?= htmlspecialchars(get_page_url('releases', 'table', $viewQuery), ENT_QUOTES, 'UTF-8') ?>"
