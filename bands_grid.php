@@ -90,6 +90,8 @@
       $imgUrl = 'photos_bands/' . $bandName . '.png';
       if (!content_exists($imgUrl)) {
         $imgUrl = 'img/band_small.png'; // Use default image if no photo found
+      } else {
+        $imgUrl = content_versioned_image_url($imgUrl);
       }
 
       // Read the first line (title) and the sixth line (members) from the text file

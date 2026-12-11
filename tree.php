@@ -315,7 +315,8 @@
         // Left column: photo + text box
         echo '<div class="band-left">';
         if (content_exists($photoFilePath)) {
-          echo '<div class="band-photo"><a href="' . $bandUrl . '"><img src="' . $photoFilePath . '" alt="' . htmlspecialchars($bandName) . '" title="' . htmlspecialchars($bandName) . '" class="bitmap"></a></div>';
+          $photoUrl = content_versioned_image_url($photoFilePath);
+          echo '<div class="band-photo"><a href="' . $bandUrl . '"><img src="' . $photoUrl . '" alt="' . htmlspecialchars($bandName) . '" title="' . htmlspecialchars($bandName) . '" class="bitmap"></a></div>';
         } else {
           echo '<div class="band-photo"><a href="' . $bandUrl . '"><img src="img/band.png" alt="' . htmlspecialchars($bandName) . '" title="' . htmlspecialchars($bandName) . '" class="bitmap"></a></div>';
         }

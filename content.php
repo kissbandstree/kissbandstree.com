@@ -140,6 +140,13 @@ function content_mtime($path)
   return content_record($path)['modified'];
 }
 
+// Version displayed images without changing their canonical URLs.
+function content_versioned_image_url(string $path): string
+{
+  $modified = content_mtime($path);
+  return $modified > 0 ? $path . '?v=' . $modified : $path;
+}
+
 function content_size($path)
 {
   if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'txt') {

@@ -69,6 +69,8 @@ function render_band_card(string $file, ?int $modified = null, ?string $period =
   $photo = 'photos_bands/' . $slug . '.png';
   if (!content_exists($photo)) {
     $photo = 'img/band_small.png';
+  } else {
+    $photo = content_versioned_image_url($photo);
   }
 
   $html = "<div class='band-item'>";
