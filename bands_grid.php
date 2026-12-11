@@ -16,7 +16,7 @@
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/toc.php"); ?>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/toc_bands.php"); ?>
 
-  <div class="standard colored">
+  <div class="standard colored content-frame">
     <?php
     $bandFiles = content_glob('bands/*.txt'); // Assuming text files are in the "bands" folder
     echo "

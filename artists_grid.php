@@ -11,7 +11,7 @@
 
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/toc_artists.php"); ?>
 
-  <div class="standard colored">
+  <div class="standard colored content-frame">
     <?php
     $artistFiles = content_glob('artists/*.txt'); // Get text files from folder
     ?>

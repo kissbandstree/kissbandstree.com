@@ -23,11 +23,11 @@
     </svg>
   </div>
 
-  <div class="standard colored justify center-on-medium-screen">
+  <div class="standard colored justify center-on-medium-screen content-frame">
     To all the wonderful people who have contributed to this project, through interviews, sharing photos and stories, proofreading, following the Facebook page, answering my numerous questions and offering your support. This project would not have been possible without you! Only individuals, not companies, bands or organizations are mentioned here. If you want to be added or removed, please <a href="mailto:ole@peko.net?subject=Kiss%20Bands%20Tree">contact me</a>.
   </div>
 
-  <div class="standard justify">
+  <div class="standard justify content-frame">
     <?php
     echo (content_text("thanks.txt"));
     ?>

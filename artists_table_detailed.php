@@ -15,7 +15,7 @@
   $artists = content_glob('artists/*.txt');
   ?>
 
-  <div class="standard colored">
+  <div class="standard colored content-frame">
     <?php echo
     "Entries: " . count($artists) . ".
       Showing: <span id='visibleEntries'>" . count($artists) . "</span>. 

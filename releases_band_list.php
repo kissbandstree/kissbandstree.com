@@ -22,7 +22,7 @@
   usort($releaseFiles, 'compare_release_files_by_date');
   ?>
 
-  <div class="standard colored">
+  <div class="standard colored content-frame">
     <?php echo "Entries: " . count($releaseFiles) . ". Showing: <span id='visibleEntries'>" . count($releaseFiles) . "</span>. Sorting is chronological."; ?>
   </div>
 

@@ -15,7 +15,7 @@
   $bandFiles = content_glob('bands/*.txt'); // Assuming text files are in the "bands" folder
   ?>
 
-  <div class="standard colored">
+  <div class="standard colored content-frame">
     <?php echo "Entries: " . count($bandFiles) . ". Sorting is chronological."; ?>
   </div>
 

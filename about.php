@@ -29,7 +29,7 @@
     </h1>
   </div>
 
-  <div class="standard justify">
+  <div class="standard justify content-frame">
     <?php
     echo nl2br(htmlspecialchars(content_text("about_poster.txt")));
     ?>
@@ -41,7 +41,7 @@
     </h1>
   </div>
 
-  <div class="standard justify">
+  <div class="standard justify content-frame">
     <?php
     echo nl2br(htmlspecialchars(content_text("about_website.txt")));
     ?>
@@ -53,7 +53,7 @@
     </h1>
   </div>
 
-  <div class="standard justify">
+  <div class="standard justify content-frame">
     <?php
     echo nl2br(htmlspecialchars(content_text("issues.txt")));
     ?>

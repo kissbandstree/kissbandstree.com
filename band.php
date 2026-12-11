@@ -260,7 +260,7 @@ $band_slugs = array_map(function ($b) {
     </svg>
   </div>
 
-  <div class="standard colored" id="band-comments-container">
+  <div class="standard colored content-frame" id="band-comments-container">
     <?php
     $comments_file = "bands_comments/$band.txt";
     if (content_exists($comments_file) && content_size($comments_file) > 0) {

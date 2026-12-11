@@ -15,7 +15,7 @@
   $bands = content_glob('bands/*.txt');
   ?>
 
-  <div class="standard colored">
+  <div class="standard colored content-frame">
     <?php echo "Entries: " . count($bands) . ". Showing: <span id='visibleEntries'>" . count($bands) . "</span>. Table is sortable."; ?>
   </div>
 

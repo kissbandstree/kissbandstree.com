@@ -31,7 +31,7 @@
   usort($releaseFiles, 'compare_release_files_by_date');
   ?>
 
-  <div class="standard colored">
+  <div class="standard colored content-frame">
     <?php echo "Entries: " . count($releaseFiles) . ". Showing: <span id='visibleEntries'>" . count($releaseFiles) . "</span>. Table is sortable."; ?>
   </div>
   <?php require_once($_SERVER['DOCUMENT_ROOT'] . "/filter.php"); render_member_filter(); ?>

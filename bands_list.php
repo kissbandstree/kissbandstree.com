@@ -13,7 +13,7 @@ require_once __DIR__ . '/content.php'; require_once($_SERVER['DOCUMENT_ROOT'] . 
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/toc.php"); ?>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/toc_bands.php"); ?>
 
-  <div class="standard colored">
+  <div class="standard colored content-frame">
     <?php
     $bandFiles = content_glob('bands/*.txt');
     sort($bandFiles, SORT_NATURAL | SORT_FLAG_CASE);
