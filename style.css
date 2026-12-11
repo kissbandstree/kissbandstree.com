@@ -126,6 +126,11 @@ a {
   color: var(--color1);
 }
 
+/* Text link labels follow the surrounding wrapping rules, not generic spans. */
+a :is(.external-link-label, .external-link-tail) {
+  white-space: inherit;
+}
+
 a:not(:has(img, svg)):hover,
 a:has(> .external-link-icon):not(:has(img, svg:not(.external-link-icon))):hover {
   background: var(--white);
