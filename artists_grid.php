@@ -1,4 +1,9 @@
-<?php require_once __DIR__ . '/content.php'; ?><!DOCTYPE html>
+<?php
+require_once __DIR__ . '/content.php';
+require_once __DIR__ . '/directory-card.php';
+require_once __DIR__ . '/filter.php';
+$files = content_glob('artists/*.txt');
+?><!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -12,55 +17,27 @@
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/toc_artists.php"); ?>
 
   <div class="standard colored content-frame">
-    <?php
-    $artistFiles = content_glob('artists/*.txt'); // Get text files from folder
-    ?>
-    <?php echo
-    "
-    <span id='totalEntries'>Entries: " . count($artistFiles) . ".&nbsp;</span>
-    <span>Showing: <span id='visibleEntries'></span>.&nbsp;</span>
+    <span id="totalEntries">Entries: <?= count($files) ?>.&nbsp;</span>
+    <span>Showing: <span id="visibleEntries"><?= count($files) ?></span>.&nbsp;</span>
     <span>Sorting is alphabetical.</span>
-    ";
-    ?>
   </div>
 
-  <?php require_once($_SERVER['DOCUMENT_ROOT'] . "/filter.php"); render_member_filter(); ?>
+  <?php render_member_filter(); ?>
 
-  <div class="grid-container-artist" id="grid-container">
+  <div class="directory-grid directory-grid--artists" id="grid-container">
     <?php
-    $artistFiles = content_glob('artists/*.txt'); // Get text files from folder
+    foreach ($files as $file) {
+      $slug = basename($file, '.txt');
+      $lines = content_file($file, FILE_IGNORE_NEW_LINES);
+      $name = trim($lines[0]);
+      $photo = 'photos_artists/' . $slug . '.png';
+      $photo = content_exists($photo) ? content_versioned_image_url($photo) : 'img/artist_small.png';
 
-    foreach ($artistFiles as $index => $txtFile) {
-      $artistName = basename($txtFile, '.txt');
-      $artistUrl = 'artist?a=' . urlencode($artistName);
-
-      $imgUrl = 'photos_artists/' . $artistName . '.png';
-      if (!content_exists($imgUrl)) {
-        $imgUrl = 'img/artist_small.png'; // Use default image if no photo found
-      }
-
-      // Read the first line from the text file
-      $firstLine = '';
-      if (content_exists($txtFile)) {
-        $firstLine = content_file($txtFile)[0] ?? '';
-        $firstLine = trim($firstLine); // Remove any leading/trailing whitespace
-      }
-
-      $collab_members = get_artist_collaborator_members($artistName);
-      $members_attr = htmlspecialchars(implode(', ', $collab_members), ENT_QUOTES, 'UTF-8');
-
-      echo sprintf(
-        '<div class="grid-item" data-members="%s">
-            <a href="%s">
-                <img src="%s" alt="%s" title="%s" class="bitmap">
-            </a>
-        </div>',
-        $members_attr,
-        $artistUrl,
-        $imgUrl,
-        $artistName,
-        $firstLine // Set the first line as the title
-      );
+      $lineups = array_unique(array_filter(array_map('trim', content_file('bands_list/' . $slug . '.txt') ?: []), 'strlen'));
+      $count = count($lineups);
+      $details = [trim($lines[1] ?? ''), $count > 0 ? $count . ($count === 1 ? ' lineup' : ' lineups') : ''];
+      $members = get_artist_collaborator_members($slug);
+      render_directory_card('/artist?a=' . rawurlencode($slug), $photo, $name, $details, $members);
     }
     ?>
   </div>

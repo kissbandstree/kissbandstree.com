@@ -105,6 +105,10 @@
   retaining their query parameters. Old `.php` links redirect permanently.
   Run `php .github/tests/routes.php` for routing
   checks and add `--http http://localhost:8003` to test the running server.
+- Bands and Artists Grid views use the same compact square-corner grey card.
+  Keep the existing thumbnails and a linked name on each card. Band cards show
+  the period and Kiss members; artist cards show instruments and lineup count.
+  Do not apply these styles to Table, List, or Tree.
 - Sortable tables let users resize columns by dragging a header edge while
   keeping the table full width. On touchscreens, drag the right side of the
   header. Column proportions are saved once when a drag ends, not during
