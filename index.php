@@ -16,6 +16,10 @@
   $artists = content_glob('artists/*.txt');
   ?>
 
+  <section class="standard site-intro-frame">
+    <p class="site-intro">All known bands with members of the American rock band Kiss. A band is listed if it played a concert or released a song. Follow the members from lineup to lineup <a href="/tree">on the tree</a>.</p>
+  </section>
+
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/news.php"); ?>
 
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/lineups.php"); ?>
