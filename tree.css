@@ -70,6 +70,10 @@ body.drag-pan-lock * {
   width: 100%;
 }
 
+.tree-controls #screen-saver-button {
+  display: none;
+}
+
 .tree-controls #settings-feedback {
   flex-basis: 100%;
   margin: 0;
