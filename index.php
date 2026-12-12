@@ -32,7 +32,7 @@
 
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/last_release.php"); ?>
 
-  <div class="standard justify center-on-medium-screen content-frame">
+  <div class="standard content-frame site-intro">
     <?php
     echo "Lineups: " . count($bandFiles) . ". Artists: " . count($artists) . ". ";
     echo nl2br(content_text("intro.txt"));
