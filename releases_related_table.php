@@ -41,7 +41,7 @@
       <thead>
         <tr style="height: 45px;">
           <th class="not-wrap" data-sort-type="number"><span title="Chronological number">#</span></th>
-          <th class="not-wrap sorttable_nosort" data-table-photo-column="medium"><span title="Picture">Pic.</span></th>
+          <th class="not-wrap sorttable_nosort"><span title="Picture">Pic.</span></th>
           <th class="not-wrap artist" data-sort-type="text"><span title="Artist name">Artist</span></th>
           <th class="not-wrap album" data-sort-type="text"><span title="Album name">Album</span></th>
           <th class="not-wrap date" data-sort-type="date-dmy" data-sort-default="asc"><span title="Release date">Date</span></th>
@@ -73,7 +73,7 @@
 
           echo '<tr data-members="' . $membersAttr . '">';
           echo '<td class="not-wrap" style="text-align: right;">' . ($i + 1) . '</td>';
-          echo '<td class="not-wrap" data-table-photo><a href="/release_related?a=' . htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') . '"><img src="' . htmlspecialchars($imgUrl, ENT_QUOTES, 'UTF-8') . '" alt="release" class="bitmap"></a></td>';
+          echo '<td class="not-wrap less-padding"><a href="/release_related?a=' . htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') . '"><img src="' . htmlspecialchars($imgUrl, ENT_QUOTES, 'UTF-8') . '" alt="release" class="bitmap"></a></td>';
           echo '<td class="not-wrap" style="text-align: left;" title="' . htmlspecialchars($artist, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($artist, ENT_QUOTES, 'UTF-8') . '</td>';
           echo '<td class="not-wrap" style="text-align: left;" title="' . htmlspecialchars($album, ENT_QUOTES, 'UTF-8') . '"><a href="/release_related?a=' . htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') . '">"' . htmlspecialchars($album, ENT_QUOTES, 'UTF-8') . '"</a></td>';
           echo '<td class="not-wrap" style="text-align: left;" title="' . htmlspecialchars($date, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($date, ENT_QUOTES, 'UTF-8') . '</td>';

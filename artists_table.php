@@ -28,7 +28,7 @@
           <th class="not-wrap" data-sort-type="number">
             <span title="Alphabetical number">#</span>
           </th>
-          <th class="not-wrap sorttable_nosort" data-table-photo-column="medium">
+          <th class="not-wrap sorttable_nosort">
             <span title="Picture">Pic.</span>
           </th>
           <th class="not-wrap artist" data-sort-type="text" data-sort-default="asc">
@@ -77,13 +77,13 @@
           echo "<tr data-members='" . $members_attr . "'>";
           echo "<td style='text-align: right;' class='not-wrap'>" . ($i + 1) . "</td>"; // index
           if (content_exists('photos_artists/' . $basename . '.png')) {
-            echo "<td class='not-wrap' data-table-photo title='" . htmlspecialchars(trim($contents[0]), ENT_QUOTES, 'UTF-8') . "'>
+            echo "<td class='not-wrap' title='" . htmlspecialchars(trim($contents[0]), ENT_QUOTES, 'UTF-8') . "'>
         <a href='/artist?a=" . htmlspecialchars($basename, ENT_QUOTES, 'UTF-8') . "'>
         <img src='photos_artists/" . htmlspecialchars($basename, ENT_QUOTES, 'UTF-8') . ".png' alt='artist' class='bitmap'>
         </a>
         </td>";
           } else {
-            echo "<td class='not-wrap' data-table-photo><img src='img/artist_small.png' alt='artist' class='bitmap'></td>"; // photo
+            echo "<td class='not-wrap'><img src='img/artist_small.png' alt='artist' class='bitmap'></td>"; // photo
           }
           echo "<td class='not-wrap' style='text-align: left;' title='" . htmlspecialchars(trim($contents[0]), ENT_QUOTES, 'UTF-8') . "'>
       <a href='/artist?a=" . htmlspecialchars($basename, ENT_QUOTES, 'UTF-8') . "'>" . htmlspecialchars(trim($contents[0]), ENT_QUOTES, 'UTF-8') . "</a>
