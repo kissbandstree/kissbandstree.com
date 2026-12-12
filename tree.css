@@ -63,11 +63,18 @@ body.drag-pan-lock * {
 .tree-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 16px;
   justify-content: center;
   margin-top: 64px;
   max-width: calc(100vw - 52px);
   width: 100%;
+}
+
+@media (width < 372px) {
+  .tree-controls {
+    gap: 12px;
+    max-width: calc(100vw - 24px);
+  }
 }
 
 .tree-controls #screen-saver-button {
