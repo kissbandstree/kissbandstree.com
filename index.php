@@ -32,11 +32,13 @@
 
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/last_release.php"); ?>
 
-  <div class="standard content-frame site-intro">
-    <?php
-    echo "Lineups: " . count($bandFiles) . ". Artists: " . count($artists) . ". ";
-    echo nl2br(content_text("intro.txt"));
-    ?>
+  <div class="standard content-frame site-intro-frame">
+    <div class="site-intro">
+      <?php
+      echo "Lineups: " . count($bandFiles) . ". Artists: " . count($artists) . ". ";
+      echo nl2br(content_text("intro.txt"));
+      ?>
+    </div>
   </div>
 
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/footer.php"); ?>
