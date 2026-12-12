@@ -26,7 +26,7 @@
       <thead>
         <tr style="height: 45px;">
           <th class="not-wrap" data-sort-type="number"><span title="Alphabetical number">#</span></th>
-          <th class="not-wrap sorttable_nosort"><span title="Picture">Pic.</span></th>
+          <th class="not-wrap sorttable_nosort" data-table-photo-column="medium"><span title="Picture">Pic.</span></th>
           <th class="not-wrap band" data-sort-type="text" data-sort-default="asc"><span title="Band name">Band</span></th>
           <th class="not-wrap" data-sort-type="year"><span title="Year">Year</span></th>
           <th class="not-wrap with" data-sort-type="text"><span title="Played with what Kiss member">With</span></th>
@@ -68,9 +68,9 @@
           $photo = 'photos_bands/' . $basename . '.png';
           if (content_exists($photo)) {
             $photoUrl = content_versioned_image_url($photo);
-            echo "<td class='not-wrap less-padding'><a href='/band?a=$basename'><img src='$photoUrl' alt='band' class='bitmap'></a></td>";
+            echo "<td class='not-wrap' data-table-photo><a href='/band?a=$basename'><img src='$photoUrl' alt='band' class='bitmap'></a></td>";
           } else {
-            echo "<td class='not-wrap'><a href='/band?a=$basename'><img src='img/band.png' alt='band' class='bitmap'></a></td>";
+            echo "<td class='not-wrap' data-table-photo><a href='/band?a=$basename'><img src='img/band.png' alt='band' class='bitmap'></a></td>";
           }
 
           echo "<td class='not-wrap' style='text-align: left;' title='" . htmlspecialchars(trim($contents[0]), ENT_QUOTES, 'UTF-8') . "'><a href='/band?a=" . htmlspecialchars($basename, ENT_QUOTES, 'UTF-8') . "'>" . htmlspecialchars(trim($contents[0]), ENT_QUOTES, 'UTF-8') . "</a></td>";
