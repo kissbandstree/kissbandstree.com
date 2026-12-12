@@ -9,7 +9,7 @@
 
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/toc.php"); ?>
 
-  <div class="top-line">
+  <div class="top-line page-heading">
     <svg class="icons" aria-hidden="true" focusable="false">
       <title>Thanks</title>
       <use href="icons.svg#star"></use>

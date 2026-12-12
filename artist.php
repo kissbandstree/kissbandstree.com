@@ -52,7 +52,7 @@ $artist_name = trim($contents[0]);
   ?>
 
   <div class="standard colored">
-    <?php echo "<h2>" . htmlspecialchars($artist_name) . "</h2>"; ?>
+    <?php echo "<h2 class='site-page-title'>" . htmlspecialchars($artist_name) . "</h2>"; ?>
   </div>
 
   <div class="skip-buttons colored">

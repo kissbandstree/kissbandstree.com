@@ -68,7 +68,7 @@ $band_slugs = array_map(function ($b) {
 
 
   <div class="standard colored">
-    <?php echo "<h2>" . htmlspecialchars($pagetitle) . " [" . htmlspecialchars(trim($contents[1])) . "]</h2>"; ?>
+    <?php echo "<h2 class='site-page-title'>" . htmlspecialchars($pagetitle) . " [" . htmlspecialchars(trim($contents[1])) . "]</h2>"; ?>
   </div>
 
 

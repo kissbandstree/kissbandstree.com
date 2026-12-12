@@ -24,7 +24,7 @@ $viewQuery = $currentViewIndex === false ? '' : (parse_url($_SERVER['REQUEST_URI
 $nextViewUrl = resolve_page_request('/' . $nextView, $viewQuery)['url'];
 ?>
 
-<div class="top-line">
+<div class="top-line page-heading">
 
   <svg class="icons" aria-hidden="true">
     <title>Artists</title>

@@ -72,7 +72,7 @@ require_once __DIR__ . '/content.php'; require_once($_SERVER['DOCUMENT_ROOT'] . 
 
   ?>
 
-  <div class="top-line">
+  <div class="top-line page-heading">
     <svg class="icons" aria-hidden="true" focusable="false">
       <title>Calendar</title>
       <use href="icons.svg#calendar"></use>

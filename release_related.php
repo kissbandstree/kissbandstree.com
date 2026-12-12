@@ -81,7 +81,7 @@ $releaseFiles = array_map(function ($item) {
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/toc.php"); ?>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/toc_releases_related.php"); ?>
 
-  <div class="top-line">
+  <div class="top-line page-heading">
     <h2><?= htmlspecialchars($artistName, ENT_QUOTES, 'UTF-8') ?> - "<?= htmlspecialchars($albumTitle, ENT_QUOTES, 'UTF-8') ?>" [<?= htmlspecialchars($releaseDate, ENT_QUOTES, 'UTF-8') ?>]</h2>
   </div>
 
