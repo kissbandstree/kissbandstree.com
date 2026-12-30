@@ -6,7 +6,9 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', '..', 'index.js'), 'utf8');
-const resizeSource = source.slice(source.indexOf('function setupResizableTables()'), source.indexOf("if (document.readyState === 'loading')"));
+const setupName = source.includes('function setupKbtResizableTables()') ? 'setupKbtResizableTables' : 'setupResizableTables';
+const resizeSource = source.slice(source.indexOf(`function ${setupName}()`), source.indexOf("if (document.readyState === 'loading')"));
+const sharedSource = fs.readFileSync(path.join(__dirname, '..', '..', 'resize_table.js'), 'utf8');
 const storageKey = 'table.column_widths:/artists:0:filter_table';
 
 test('legacy band columns expose matching headers and body cells for resizing', () => {
@@ -41,31 +43,44 @@ test('legacy band columns expose matching headers and body cells for resizing', 
   }
 });
 
-function createTable(saved, containerWidth = 1340) {
+function createTable(saved, containerWidth = 1340, hiddenIndices = [], lastIndex = null) {
   const writes = [];
   const frames = [];
   const layout = { width: containerWidth };
   const handlers = {};
+  const handlerCounts = {};
   const defaults = [50, 60, 260, 220, 220, 180, 150];
-  const classList = () => ({
-    add() {}, remove() {}, toggle() {}, contains() { return false; }
-  });
+  const classList = () => {
+    const classes = new Set();
+    return {
+      add(name) { classes.add(name); }, remove(name) { classes.delete(name); },
+      toggle(name, enabled) { if (enabled) classes.add(name); else classes.delete(name); },
+      contains(name) { return classes.has(name); }
+    };
+  };
+  const style = () => ({ width: '', minWidth: '', setProperty(name, value) { this[name] = value; },
+    removeProperty(name) { if (name === 'min-width') this.minWidth = ''; else delete this[name]; } });
   const table = {
     id: 'filter_table', className: 'artists-table', dataset: {}, clientLeft: 2,
-    style: { setProperty(name, value) { this[name] = value; }, removeProperty(name) { delete this[name]; } },
+    style: style(),
     classList: classList(), parentElement: { get clientWidth() { return layout.width; } },
-    addEventListener(name, callback) { handlers[name] = callback; },
-    getBoundingClientRect() { return { left: 0, width: Math.max(1140, layout.width) }; },
+    addEventListener(name, callback) { handlers[name] = callback; handlerCounts[name] = (handlerCounts[name] || 0) + 1; },
+    getBoundingClientRect() {
+      const width = /px$/.test(this.style.width || '') ? parseFloat(this.style.width) : Math.max(1140, layout.width);
+      return { left: 0, width: this.style.minWidth === '0px' ? width : Math.max(width, 1140, layout.width) };
+    },
     querySelectorAll(selector) { return selector === 'thead th' ? headers : []; }
   };
   const headers = defaults.map((defaultWidth, index) => ({
-    dataset: {}, style: { width: '' }, classList: classList(),
-    closest() { return this; },
-    setPointerCapture() {},
+    hidden: hiddenIndices.includes(index), dataset: {}, style: style(), classList: classList(),
+    closest() { return this; }, setPointerCapture() {},
     getBoundingClientRect() {
-      const widthFor = (header, position) => header.style.width
-        ? parseFloat(header.style.width) / 100 * table.getBoundingClientRect().width
-        : defaults[position] / 1140 * table.getBoundingClientRect().width;
+      const widthFor = (header, position) => {
+        if (header.hidden) return 0;
+        return header.style.width?.endsWith('px') ? parseFloat(header.style.width)
+          : header.style.width?.endsWith('%') ? parseFloat(header.style.width) / 100 * table.getBoundingClientRect().width
+          : defaults[position] / defaults.reduce((sum, value, position) => sum + (headers[position].hidden ? 0 : value), 0) * table.getBoundingClientRect().width;
+      };
       const right = headers.slice(0, index + 1).reduce((total, header, position) => total + widthFor(header, position), 0);
       return { width: widthFor(this, index), right };
     }
@@ -73,17 +88,21 @@ function createTable(saved, containerWidth = 1340) {
   table.tHead = { querySelector: () => headers[0], contains: header => headers.includes(header) };
   table.rows = [{ cells: headers }];
   let stored = saved === undefined ? null : JSON.stringify(saved);
+  const lastKey = storageKey + ":last-resized";
+  let lastStored = lastIndex === null ? null : String(lastIndex);
   let observer;
-  vm.runInNewContext(`${resizeSource}\nsetupResizableTables();`, {
-    document: { querySelectorAll: () => [table] },
+  const documentHandlers = [];
+  const context = vm.createContext({
+    document: { querySelectorAll: () => [table], addEventListener(name, callback) { if (name === 'DOMContentLoaded') documentHandlers.push(callback); } },
     window: {
       location: { pathname: '/artists' }, clearTimeout() {}, setTimeout() { return 1; },
       requestAnimationFrame(callback) { frames.push(callback); }
     },
-    getComputedStyle: () => ({ display: 'table-cell' }),
+    getComputedStyle: element => ({ display: element.hidden ? 'none' : 'table-cell', minWidth: element === table ? '1140px' : '0px' }),
     localStorage: {
-      getItem(key) { assert.equal(key, storageKey); return stored; },
-      setItem(key, value) { assert.equal(key, storageKey); writes.push(value); stored = value; }
+      getItem(key) { if (key===lastKey) return lastStored; assert.equal(key, storageKey); return stored; },
+      setItem(key, value) { if (key===lastKey) { lastStored=value; return; } assert.equal(key, storageKey); writes.push(value); stored = value; },
+      removeItem(key) { if (key===lastKey) { lastStored=null; return; } assert.equal(key, storageKey); stored = null; }
     },
     MutationObserver: class {
       constructor(callback) { observer = callback; }
@@ -91,36 +110,91 @@ function createTable(saved, containerWidth = 1340) {
     },
     console
   });
+  // The footer registers its legacy initializer before the deferred shared
+  // script executes. The actual page follows this same DOMContentLoaded order.
+  vm.runInContext(`${resizeSource}
+document.addEventListener('DOMContentLoaded', ${setupName});`, context);
+  vm.runInContext(sharedSource, context);
+  documentHandlers.forEach(fn => fn());
+  while (frames.length) frames.shift()();
   const event = (header, clientX, extra = {}) => ({
     target: header, clientX, pointerId: 1, pointerType: 'mouse', button: 0,
     preventDefault() {}, ...extra
   });
-  return {
-    table, headers, handlers, layout, writes, event,
+  const state = {
+    table, headers, handlers, handlerCounts, layout, writes, event,
     saved: () => JSON.parse(stored),
+    lastResized: () => lastStored === null ? null : Number(lastStored),
     widths: () => headers.map(header => header.getBoundingClientRect().width),
-    sync() { observer(); while (frames.length) frames.shift()(); }
+    sync() { observer(); while (frames.length) frames.shift()(); },
+    resetAll() { context.window.TableControls.reset(); },
+    drag(index, delta, type='mouse') {
+      const header = headers[index];
+      const startX = header.getBoundingClientRect().right - 1;
+      handlers.pointerdown(event(header,startX,{pointerType:type}));
+      handlers.pointermove(event(header,startX+delta,{pointerType:type}));
+      handlers.pointerup(event(header,startX+delta,{pointerType:type}));
+    }
   };
+  return state;
 }
 
-test('restoring a narrower saved profile preserves its proportions and fills the container', () => {
+test('untouched tables fill their container and respond to viewport changes', () => {
+  const state = createTable();
+  assert.equal(state.table.getBoundingClientRect().width, 1340);
+  assert.equal(state.writes.length, 0);
+  assert.equal(state.handlerCounts.pointerdown, 1);
+  assert.equal(state.table.style.width, '');
+  const previous = state.widths();
+  state.layout.width = 1600;
+  state.sync();
+  assert.equal(state.table.getBoundingClientRect().width, 1600);
+  assert.ok(state.widths()[0] > previous[0]);
+});
+
+test('restoring a legacy profile fills the viewport without proportionally scaling every column', () => {
   const profile = [50, 60, 78, 48, 201, 553, 150];
   const state = createTable(profile);
   state.sync();
   assert.deepEqual(state.headers.map(header => Number(header.dataset.columnWidth)), profile);
-  assert.equal(state.table.style.width, '100%');
+  assert.equal(state.table.style.width, '1340px');
   assert.equal(state.writes.length, 0);
-  profile.forEach((width, index) => {
-    assert.ok(Math.abs(state.widths()[index] - width / 1140 * 1340) < 0.01);
-  });
+  const expected=profile.slice(); expected[5]+=200;
+  assert.deepEqual(state.widths(), expected);
   state.layout.width = 1600;
   state.sync();
+  expected[5]+=260;
   assert.equal(state.table.getBoundingClientRect().width, 1600);
+  assert.deepEqual(state.widths(), expected);
   assert.deepEqual(state.saved(), profile);
 });
 
+test('first, middle and last columns shrink to requested width and expand beyond viewport', () => {
+  for (const [index,delta] of [[0,-35],[0,170],[3,-110],[3,250],[6,-80],[6,240]]) {
+    const state = createTable(undefined,1140);
+    const before = state.widths();
+    state.drag(index,delta);
+    const preferred = before.slice();
+    preferred[index] = Math.max(24,before[index]+delta);
+    assert.deepEqual(state.saved(),preferred);
+    const preferredSum = preferred.reduce((a,b)=>a+b,0);
+    assert.equal(state.widths()[index],preferred[index],`column ${index}: ${delta}px`);
+    assert.equal(state.table.getBoundingClientRect().width,Math.max(1140,preferredSum));
+    assert.equal(state.writes.length,1);
+    assert.equal(state.lastResized(),index);
+    state.layout.width = 1920;
+    state.sync();
+    assert.equal(state.widths()[index],preferred[index]);
+    assert.equal(state.table.getBoundingClientRect().width,Math.max(1920,preferredSum));
+    assert.deepEqual(createTable(state.saved(),1920,[],state.lastResized()).widths(),state.widths());
+    state.layout.width = 800;
+    state.sync();
+    assert.equal(state.widths()[index],preferred[index]);
+    assert.equal(state.table.getBoundingClientRect().width,Math.max(1140,preferredSum));
+  }
+});
 test('a drag writes nothing during movement and saves exactly once on release', () => {
-  const state = createTable();
+  const state = createTable(undefined,1140);
   const header = state.headers[2];
   const startX = header.getBoundingClientRect().right - 1;
   state.handlers.pointerdown(state.event(header, startX));
@@ -135,14 +209,15 @@ test('a drag writes nothing during movement and saves exactly once on release', 
   assert.equal(state.table.style['--column-resize-guide-left'], undefined);
   state.handlers.lostpointercapture();
   assert.equal(state.writes.length, 1);
-  assert.equal(state.table.getBoundingClientRect().width, 1340);
-  const reloaded = createTable(state.saved());
+  assert.equal(state.table.getBoundingClientRect().width, 1190);
+  const reloaded = createTable(state.saved(),1340,[],state.lastResized());
   reloaded.sync();
-  widths.forEach((width, index) => assert.ok(Math.abs(width - reloaded.widths()[index]) < 0.01));
+  assert.equal(reloaded.widths()[2], widths[2]);
+  assert.equal(reloaded.table.getBoundingClientRect().width,1340);
 });
 
 test('capture loss finalizes a drag once, while an edge tap does not save', () => {
-  const state = createTable();
+  const state = createTable(undefined,1140);
   const header = state.headers[2];
   const startX = header.getBoundingClientRect().right - 1;
   state.handlers.pointerdown(state.event(header, startX));
@@ -155,11 +230,44 @@ test('capture loss finalizes a drag once, while an edge tap does not save', () =
   assert.equal(state.writes.length, 1);
 });
 
-test('double-click resets a column and persists the resulting profile', () => {
-  const state = createTable([50, 60, 320, 160, 220, 180, 150], 1140);
+test('touch resize and double-click reset only their selected column', () => {
+  const profile = [50, 60, 320, 160, 220, 180, 150];
+  const state = createTable(profile, 1140);
+  state.drag(0,-40,'touch');
+  const expected = profile.slice(); expected[0]=24;
+  assert.equal(state.widths()[0],24);
+  assert.equal(state.table.getBoundingClientRect().width,1140);
   const header = state.headers[2];
   state.handlers.dblclick(state.event(header, header.getBoundingClientRect().right - 1));
-  assert.equal(state.writes.length, 1);
-  assert.equal(state.saved()[2], 260);
-  assert.equal(state.table.getBoundingClientRect().width, 1140);
+  expected[2]=260;
+  assert.deepEqual(state.saved(),expected);
+  assert.equal(state.widths()[2],260);
+  assert.equal(state.table.getBoundingClientRect().width,1140);
+});
+
+test('hidden-column widths persist and reappear without changing other customized widths', () => {
+  const profile = [50, 60, 320, 160, 220, 180, 150];
+  const state = createTable(profile,1140,[2]);
+  const requested=state.widths()[4]-50;
+  state.drag(4,-50);
+  const expected=profile.slice(); expected[4]=requested;
+  assert.deepEqual(state.saved(),expected);
+  state.headers[2].hidden=false;
+  state.sync();
+  assert.equal(state.widths()[4],requested);
+  assert.equal(state.table.getBoundingClientRect().width,Math.max(1140,expected.reduce((a,b)=>a+b,0)));
+  assert.equal(state.headers[2].dataset.columnWidth,"320");
+});
+
+test('shared reset clears the legacy profile and returns to default full-width layout', () => {
+  const state = createTable([50,60,320,160,220,180,150],1140);
+  state.resetAll();
+  assert.equal(state.saved(),null);
+  assert.equal(state.lastResized(),null);
+  assert.equal(state.table.style.minWidth,'');
+  assert.equal(state.table.style.width,undefined);
+  assert.deepEqual(state.widths(),[50,60,260,220,220,180,150]);
+  state.layout.width=1600;
+  state.sync();
+  assert.equal(state.table.getBoundingClientRect().width,1600);
 });

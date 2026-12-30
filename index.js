@@ -574,12 +574,13 @@ document.addEventListener('DOMContentLoaded', function () {
   enableTreeDragPan();
 });
 
-function setupResizableTables() {
+function setupKbtResizableTables() {
   document.querySelectorAll('table').forEach((table) => {
     if (table.dataset.resizableColumns === 'true') return;
     if (!table.tHead || !table.tHead.querySelector('th')) return;
 
-    const getVisibleHeaders = () => [...table.querySelectorAll('thead th')]
+    const getHeaders = () => [...table.querySelectorAll('thead th')];
+    const getVisibleHeaders = () => getHeaders()
       .filter((header) => getComputedStyle(header).display !== 'none');
     const tablePosition = [...document.querySelectorAll('table')].indexOf(table);
     const columnWidthsStorageKey = `table.column_widths:${window.location.pathname}:${tablePosition}:${table.id || table.className}`;
@@ -590,11 +591,19 @@ function setupResizableTables() {
     let resizeMoved = false;
     let clickSuppressionHeader = null;
     let clickSuppressionTimer = null;
+    let customWidths = false;
+    let tableBorderWidth = 0;
+    let lastResizedHeader = null;
+    const lastResizedStorageKey = columnWidthsStorageKey + ":last-resized";
+    const minColumnWidth = 24;
 
-    const getResizeEdgeWidth = (event) => event.pointerType === 'touch' ? 24 : 8;
+    const getResizeEdgeWidth = (event, header) => Math.min(event.pointerType === 'touch' ? 24 : 8, header.getBoundingClientRect().width / 3);
     const saveColumnWidths = () => {
-      const widths = getVisibleHeaders().map((header) => Number(header.dataset.columnWidth));
-      localStorage.setItem(columnWidthsStorageKey, JSON.stringify(widths));
+      const widths = getHeaders().map((header) => Number(header.dataset.columnWidth) || null);
+      try {
+        localStorage.setItem(columnWidthsStorageKey, JSON.stringify(widths));
+        if (lastResizedHeader) localStorage.setItem(lastResizedStorageKey, String(getHeaders().indexOf(lastResizedHeader)));
+      } catch (_) {}
     };
     const suppressHeaderClick = (header) => {
       clickSuppressionHeader = header;
@@ -604,70 +613,93 @@ function setupResizableTables() {
         clickSuppressionTimer = null;
       }, 750);
     };
-    const applyColumnWidths = (headers) => {
-      const totalWidth = headers.reduce((total, header) => total + Number(header.dataset.columnWidth), 0);
-      if (totalWidth <= 0) return;
-
-      headers.forEach((header) => {
-        const percentage = 100 * Number(header.dataset.columnWidth) / totalWidth;
-        if (!header.style.width.endsWith('%')
-          || Math.abs(parseFloat(header.style.width) - percentage) > 0.00001) {
-          header.style.width = `${percentage}%`;
-        }
+    const captureDefaultWidths = () => {
+      const headers = getVisibleHeaders();
+      const measured = headers.map(header => Math.round(header.getBoundingClientRect().width));
+      tableBorderWidth = Math.max(0, Math.round(table.getBoundingClientRect().width) - measured.reduce((sum, width) => sum + width, 0));
+      headers.forEach((header, index) => {
+        if (measured[index] > 0) header.dataset.defaultColumnWidth = String(measured[index]);
       });
-      table.style.width = '100%';
+    };
+
+    const getMinimumTableWidth = () => {
+      const minimum = getComputedStyle(table).minWidth;
+      return Math.max(table.parentElement?.clientWidth || 0,
+        minimum?.endsWith("px") ? Math.ceil(parseFloat(minimum)) : 0);
+    };
+    const applyColumnWidths = (headers) => {
+      // CSS manages untouched tables. Once resized, keep each requested
+      // pixel width and put any required filler in another visible column.
+      if (!customWidths || !headers.length) return;
+      let totalWidth = tableBorderWidth;
+      headers.forEach((header) => {
+        const measured = Math.round(header.getBoundingClientRect().width);
+        const width = Number(header.dataset.columnWidth) || Math.max(minColumnWidth, measured);
+        if (!header.dataset.defaultColumnWidth && measured > 0) header.dataset.defaultColumnWidth = String(measured);
+        header.dataset.columnWidth = String(width);
+        totalWidth += width;
+      });
+      const deficit = Math.max(0, getMinimumTableWidth() - totalWidth);
+      const candidates = headers.filter(header => header !== lastResizedHeader);
+      // Prefer the widest other column, instead of turning a compact index
+      // or icon column into the automatic fill. With one column filling is
+      // unavoidable.
+      const fillHeader = (candidates.length ? candidates : headers).reduce((widest, header) =>
+        Number(header.dataset.columnWidth) > Number(widest.dataset.columnWidth) ? header : widest);
+      headers.forEach((header) => {
+        const width = Number(header.dataset.columnWidth) + (header === fillHeader ? deficit : 0);
+        if (header.style.width !== `${width}px`) header.style.width = `${width}px`;
+      });
+      const renderedWidth = totalWidth + deficit;
+      if (table.style.width !== `${renderedWidth}px`) table.style.width = `${renderedWidth}px`;
     };
 
     const syncColumnWidths = () => {
-      if (resizingHeader) return;
+      if (resizingHeader || table.classList.contains('table-cards')) return;
+      if (customWidths) applyColumnWidths(getVisibleHeaders());
+      else captureDefaultWidths();
+    };
 
-      const headers = getVisibleHeaders();
-      if (!headers.length) return;
-
-      headers.forEach((header) => {
-        const width = Math.round(header.getBoundingClientRect().width);
-        if (width > 0 && !header.dataset.defaultColumnWidth) {
-          header.dataset.defaultColumnWidth = String(width);
-        }
-        if (width > 0 && !header.dataset.columnWidth) {
-          header.dataset.columnWidth = String(width);
-        }
+    const beginCustomWidths = () => {
+      if (customWidths) return;
+      captureDefaultWidths();
+      getVisibleHeaders().forEach((header) => {
+        header.dataset.columnWidth = String(Math.max(minColumnWidth, Math.round(header.getBoundingClientRect().width)));
       });
-      applyColumnWidths(headers);
+      customWidths = true;
     };
 
     const restoreColumnWidths = () => {
-      const savedWidths = localStorage.getItem(columnWidthsStorageKey);
-      if (savedWidths === null) return;
-
       let widths;
       try {
-        widths = JSON.parse(savedWidths);
-      } catch (error) {
-        console.warn('Unable to restore saved table column widths', error);
-        return;
-      }
-
-      const headers = getVisibleHeaders();
-      if (!Array.isArray(widths) || widths.length !== headers.length
-        || widths.some((width) => !Number.isInteger(width) || width < 48)) {
-        console.warn('Ignoring invalid saved table column widths', columnWidthsStorageKey);
-        return;
-      }
-
+        widths = JSON.parse(localStorage.getItem(columnWidthsStorageKey));
+      } catch (_) { return; }
+      const allHeaders = getHeaders();
+      const visibleHeaders = getVisibleHeaders();
+      // Earlier KBT versions saved only visible column widths as a legacy array.
+      // Preserve these and use a full array for new profiles (null = unmeasured).
+      if (!Array.isArray(widths) ||
+          (widths.length !== allHeaders.length && widths.length !== visibleHeaders.length) ||
+          widths.some(width => width !== null && (!Number.isInteger(width) || width < minColumnWidth)) ||
+          !widths.some(width => width !== null)) return;
+      beginCustomWidths();
+      const headers = widths.length === allHeaders.length ? allHeaders : visibleHeaders;
       headers.forEach((header, index) => {
-        header.dataset.columnWidth = String(widths[index]);
+        if (widths[index] !== null) header.dataset.columnWidth = String(widths[index]);
       });
-      applyColumnWidths(headers);
+      try {
+        const savedIndex = localStorage.getItem(lastResizedStorageKey);
+        if (savedIndex !== null && /^\d+$/.test(savedIndex)) lastResizedHeader = allHeaders[Number(savedIndex)] || null;
+      } catch (_) {}
+      applyColumnWidths(visibleHeaders);
     };
-
     const updateResizeGuide = (header) => {
       const left = header.getBoundingClientRect().right - table.getBoundingClientRect().left - table.clientLeft;
       table.style.setProperty('--column-resize-guide-left', `${left}px`);
     };
 
     const setResizingColumn = (header, isResizing) => {
-      const columnIndex = getVisibleHeaders().indexOf(header);
+      const columnIndex = getHeaders().indexOf(header);
       if (columnIndex < 0) return;
 
       if (isResizing) updateResizeGuide(header);
@@ -681,42 +713,10 @@ function setupResizableTables() {
 
     const setColumnWidth = (header, requestedWidth) => {
       const headers = getVisibleHeaders();
-      const columnIndex = headers.indexOf(header);
-      if (columnIndex < 0) return;
-
-      const widths = headers.map((visibleHeader) => {
-        return Math.round(visibleHeader.getBoundingClientRect().width);
-      });
-      const totalWidth = widths.reduce((total, width) => total + width, 0);
-      const maximumWidth = totalWidth - (widths.length - 1) * 48;
-      const width = Math.min(maximumWidth, Math.max(48, requestedWidth));
-      let remainingChange = width - widths[columnIndex];
-      widths[columnIndex] = width;
-
-      const otherColumns = headers
-        .map((_, index) => index)
-        .filter((index) => index !== columnIndex)
-        .sort((left, right) => {
-          const distance = Math.abs(left - columnIndex) - Math.abs(right - columnIndex);
-          if (distance !== 0) return distance;
-          return left > columnIndex ? -1 : 1;
-        });
-
-      for (const index of otherColumns) {
-        if (remainingChange > 0) {
-          const change = Math.min(remainingChange, widths[index] - 48);
-          widths[index] -= change;
-          remainingChange -= change;
-        } else if (remainingChange < 0) {
-          widths[index] -= remainingChange;
-          remainingChange = 0;
-        }
-        if (remainingChange === 0) break;
-      }
-
-      headers.forEach((visibleHeader, index) => {
-        visibleHeader.dataset.columnWidth = String(Math.round(widths[index]));
-      });
+      if (!headers.includes(header)) return;
+      beginCustomWidths();
+      lastResizedHeader = header;
+      header.dataset.columnWidth = String(Math.max(minColumnWidth, Math.round(requestedWidth)));
       applyColumnWidths(headers);
     };
 
@@ -728,6 +728,7 @@ function setupResizableTables() {
     };
 
     const resetColumnWidth = (header) => {
+      if (!customWidths) return;
       const defaultWidth = Number(header.dataset.defaultColumnWidth);
       if (!Number.isFinite(defaultWidth) || defaultWidth <= 0) return;
 
@@ -751,7 +752,7 @@ function setupResizableTables() {
       if (!header || !table.tHead?.contains(header)) return;
 
       const bounds = header.getBoundingClientRect();
-      if (event.clientX >= bounds.right - getResizeEdgeWidth(event)) {
+      if (event.clientX >= bounds.right - getResizeEdgeWidth(event, header)) {
         header.classList.add('column-resize-target');
       }
     });
@@ -770,7 +771,7 @@ function setupResizableTables() {
       if (!header || !table.tHead?.contains(header)) return;
 
       const bounds = header.getBoundingClientRect();
-      if (event.clientX < bounds.right - getResizeEdgeWidth(event)) return;
+      if (event.clientX < bounds.right - getResizeEdgeWidth(event, header)) return;
 
       event.preventDefault();
       suppressHeaderClick(header);
@@ -824,7 +825,7 @@ function setupResizableTables() {
       if (!header || !table.tHead?.contains(header)) return;
 
       const bounds = header.getBoundingClientRect();
-      if (event.clientX < bounds.right - getResizeEdgeWidth(event)) return;
+      if (event.clientX < bounds.right - getResizeEdgeWidth(event, header)) return;
 
       event.preventDefault();
       resetColumnWidth(header);
@@ -834,6 +835,24 @@ function setupResizableTables() {
     table.classList.add('resizable-columns');
     syncColumnWidths();
     restoreColumnWidths();
+    if (typeof resizableTableControllers !== 'undefined') {
+      resizableTableControllers.set(table, { reset() {
+        finishResize();
+        customWidths = false;
+        lastResizedHeader = null;
+        try {
+          localStorage.removeItem(columnWidthsStorageKey);
+          localStorage.removeItem(lastResizedStorageKey);
+        } catch (_) {}
+        table.style.removeProperty('width');
+        getHeaders().forEach(header => {
+          header.style.removeProperty('width');
+          delete header.dataset.columnWidth;
+          delete header.dataset.defaultColumnWidth;
+        });
+        captureDefaultWidths();
+      } });
+    }
 
     const observer = new MutationObserver(() => {
       window.requestAnimationFrame(syncColumnWidths);
@@ -844,13 +863,17 @@ function setupResizableTables() {
       childList: true,
       subtree: true
     });
+    if (typeof ResizeObserver === 'function' && table.parentElement) {
+      const sizeObserver = new ResizeObserver(() => window.requestAnimationFrame(syncColumnWidths));
+      sizeObserver.observe(table.parentElement);
+    }
   });
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', setupResizableTables, { once: true });
+  document.addEventListener('DOMContentLoaded', setupKbtResizableTables, { once: true });
 } else {
-  setupResizableTables();
+  setupKbtResizableTables();
 }
 
 // END OF FILE
