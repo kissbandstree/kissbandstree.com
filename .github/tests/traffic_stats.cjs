@@ -17,8 +17,9 @@ function load(directory) {
 test('Reads only this domain and keeps migration reports separate', t => {
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'website-traffic-'));
   t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
-  const current=domain==='peko.net'?domain:domain+'.peko.net';
-  const old=domain+'.flamencopeko.net';
+  const stem={'fuzzpop.no':'fuzzpop','kissbandstree.com':'kissbandstree'}[domain] ?? domain;
+  const current=domain==='peko.net'?domain:stem+'.peko.net';
+  const old=stem+'.flamencopeko.net';
   for(const [name,content] of [
     ['awstats122025.'+current+'.txt',report('202512',757,1129,27985)],
     ['awstats122025.'+old+'.txt',report('202512',9,10,50)],

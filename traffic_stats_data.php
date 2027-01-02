@@ -59,9 +59,11 @@ function readWebsiteTrafficStats(string $directory, string $siteDomain): array
     if (!$directory || !is_dir($directory)) return [];
     // All these sites share the hosting account; peko.net is now its primary
     // domain, while flamencopeko.net was the former primary domain.
+    // The hosting dashboard verifies these legacy addon-domain labels.
+    $reportStem = ['fuzzpop.no' => 'fuzzpop', 'kissbandstree.com' => 'kissbandstree'][$siteDomain] ?? $siteDomain;
     $sources = [
-        'current' => $siteDomain === 'peko.net' ? $siteDomain : $siteDomain . '.peko.net',
-        'archive' => $siteDomain . '.flamencopeko.net',
+        'current' => $siteDomain === 'peko.net' ? $siteDomain : $reportStem . '.peko.net',
+        'archive' => $reportStem . '.flamencopeko.net',
     ];
     if ($siteDomain !== 'peko.net') $sources['standalone'] = $siteDomain;
     $months = [];
