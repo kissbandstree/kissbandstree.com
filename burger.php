@@ -115,16 +115,6 @@ $currentSection = [
         </h1>
       </li>
       <li>
-        <h1>
-          <a href="/stats"<?php if ($currentSection === '/stats'): ?> aria-current="page"<?php endif; ?>>
-            <svg class="icons">
-              <use href="icons.svg#cake_diagram"></use>
-            </svg>
-            Stats
-          </a>
-        </h1>
-      </li>
-      <li>
         <h1><a href="/updates"<?php if ($currentSection === '/updates'): ?> aria-current="page"<?php endif; ?>><svg class="icons" aria-hidden="true"><use href="/icons.svg#github"></use></svg>Updates</a></h1>
       </li>
       <li class="toc-section-start">
@@ -134,6 +124,16 @@ $currentSection = [
               <use href="icons.svg#tree"></use>
             </svg>
             Tree
+          </a>
+        </h1>
+      </li>
+      <li>
+        <h1>
+          <a href="/stats"<?php if ($currentSection === '/stats'): ?> aria-current="page"<?php endif; ?>>
+            <svg class="icons">
+              <use href="icons.svg#cake_diagram"></use>
+            </svg>
+            Stats
           </a>
         </h1>
       </li>

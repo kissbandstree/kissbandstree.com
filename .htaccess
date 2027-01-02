@@ -1,5 +1,6 @@
 
 RewriteEngine on
+RewriteRule ^traffic_stats_(?:data|view)\.php$ - [F,L]
 RewriteRule ^updates_view\.php$ - [F,L]
 Options -MultiViews
 DirectorySlash Off

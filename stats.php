@@ -6,6 +6,7 @@ require_once __DIR__ . '/functions.php';
 <head>
 <?php require($_SERVER['DOCUMENT_ROOT'] . "/head.php"); ?>
 <link rel="stylesheet" href="stats.css?v=<?= content_mtime($_SERVER['DOCUMENT_ROOT'] . '/stats.css') ?>">
+<link rel="stylesheet" href="/traffic_stats.css?v=<?= filemtime(__DIR__ . '/traffic_stats.css') ?>">
 </head>
 
 <body>
@@ -393,6 +394,9 @@ require_once __DIR__ . '/functions.php';
     </p>
   </div>
 </div>
+
+<h2 class="top-line">Website traffic</h2>
+<?php $trafficSiteDomain = 'kissbandstree.com'; require __DIR__ . '/traffic_stats_view.php'; ?>
 
 <?php require($_SERVER['DOCUMENT_ROOT'] . "/footer.php"); ?>
 

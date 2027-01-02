@@ -73,7 +73,7 @@ jobs:
         run: php .github/tests/previews.php
 
       - name: Test deployment behavior
-        run: node --test .github/tests/deployment.cjs .github/tests/updates.cjs
+        run: node --test .github/tests/deployment.cjs .github/tests/updates.cjs .github/tests/traffic_stats.cjs
 
       - name: Find last successful upload
         id: baseline
